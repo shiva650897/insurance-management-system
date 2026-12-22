@@ -1,0 +1,19 @@
+stateDiagram-v2
+  [*] --> QuoteRequested
+  QuoteRequested --> Underwriting
+  Underwriting --> MoreInformation
+  MoreInformation --> Underwriting
+  Underwriting --> ApprovedForIssue
+  Underwriting --> Declined
+  ApprovedForIssue --> PremiumPending
+  PremiumPending --> Active: premium received
+  PremiumPending --> Expired: payment window elapsed
+  Active --> Endorsed
+  Endorsed --> Active
+  Active --> RenewalPending
+  RenewalPending --> Active: renewed
+  RenewalPending --> Expired: not renewed
+  Active --> Cancelled
+  Declined --> [*]
+  Expired --> [*]
+  Cancelled --> [*]
