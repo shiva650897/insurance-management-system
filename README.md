@@ -45,3 +45,20 @@ These are reference choices, not a claim that every component must be deployed f
 - [Story 01: Ravi buys health insurance](01-business-understanding/stories/01-ravi-buys-health-insurance.md)
 - [Story 02: Ravi files a hospital cashless claim](01-business-understanding/stories/02-ravi-files-hospital-claim.md)
 - [Policy and claim workflows](02-business-workflows/policy-and-claim-workflows.md)
+
+## Requirements
+
+- [Functional requirements](03-requirements/functional-requirements.md)
+- [Non-functional requirements](03-requirements/non-functional-requirements.md)
+
+## Traditional GCP system design
+
+- [High-level design](04-traditional-system-design/high-level-design.md)
+- [Claims low-level design](04-traditional-system-design/low-level-design-claims.md)
+- [API design](04-traditional-system-design/api-design.md)
+
+## Additional GCP diagrams
+
+- [Claims event-driven architecture](diagrams/claims-event-driven-gcp.mmd)
+- [Claims sequence](diagrams/claims-sequence.mmd)
+- [Document upload API sequence](diagrams/claims-api-sequence.mmd)
