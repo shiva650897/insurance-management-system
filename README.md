@@ -37,3 +37,11 @@ These are reference choices, not a claim that every component must be deployed f
 5. Event-driven processing and reliability
 6. AI document intelligence and RAG
 7. Human review, model governance and observability
+
+## Business understanding
+
+- [Business overview](01-business-understanding/business-overview.md)
+- [Actors and responsibilities](01-business-understanding/actors-and-responsibilities.md)
+- [Story 01: Ravi buys health insurance](01-business-understanding/stories/01-ravi-buys-health-insurance.md)
+- [Story 02: Ravi files a hospital cashless claim](01-business-understanding/stories/02-ravi-files-hospital-claim.md)
+- [Policy and claim workflows](02-business-workflows/policy-and-claim-workflows.md)
