@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph Entry["Claim Intake"]
+    CLIENT["Hospital / Customer"]
+    API["API Gateway"]
+    RUN["Cloud Run - Claims API"]
+    DB[("Cloud SQL - Claims")]
+    OUTBOX[("Transactional Outbox")]
+  end
+  subgraph Events["Event Backbone"]
+    PUB["Outbox Publisher - Cloud Run"]
+    TOPIC[["Pub/Sub: claim-events"]]
+    DLQ[["Pub/Sub Dead-letter Topic"]]
+  end
+  subgraph Workers["Asynchronous Consumers"]
+    DOC["Document Intake Worker - Cloud Run"]
+    ASSESS["Assessment Worker - Cloud Run"]
+    WF["Workflows - Long-running orchestration"]
+    PAY["Payment Worker - Cloud Run"]
+  end
+  subgraph Storage["Data and Analytics"]
+    GCS[("Cloud Storage")]
+    SQL[("Cloud SQL - Policy / Payment records")]
+    BQ[("BigQuery")]
+  end
+  CLIENT --> API --> RUN
+  RUN --> DB
+  RUN --> OUTBOX
+  OUTBOX --> PUB --> TOPIC
+  TOPIC --> DOC
+  TOPIC --> ASSESS
+  TOPIC --> WF
+  TOPIC --> BQ
+  DOC --> GCS
+  ASSESS --> SQL
+  WF --> PAY
+  PAY --> SQL
+  DOC -. retries exhausted .-> DLQ
+  ASSESS -. retries exhausted .-> DLQ
+  PAY -. retries exhausted .-> DLQ
