@@ -1,0 +1,101 @@
+erDiagram
+  CUSTOMER ||--o{ POLICY : owns
+  PRODUCT ||--o{ POLICY : selected_for
+  POLICY ||--o{ COVERAGE : contains
+  POLICY ||--o{ PREMIUM : billed_as
+  POLICY ||--o{ CLAIM : receives
+  HOSPITAL ||--o{ CLAIM : submits
+  CLAIM ||--o{ CLAIM_DOCUMENT : includes
+  CLAIM ||--o{ CLAIM_ASSESSMENT : assessed_by
+  CLAIM ||--o{ PAYMENT : settled_by
+  CLAIM ||--o{ FRAUD_ALERT : may_trigger
+  CLAIM ||--o{ AI_RECOMMENDATION : supported_by
+  CLAIM ||--o{ AUDIT_LOG : records
+  DOCUMENT_EXTRACTION ||--o{ CLAIM_DOCUMENT : extracts_from
+
+  CUSTOMER {
+    string customer_id PK
+    string full_name
+    date date_of_birth
+    string contact
+  }
+  PRODUCT {
+    string product_id PK
+    string product_name
+    string product_type
+  }
+  POLICY {
+    string policy_id PK
+    string customer_id FK
+    string product_id FK
+    string status
+    date start_date
+    date end_date
+  }
+  COVERAGE {
+    string coverage_id PK
+    string policy_id FK
+    string benefit_code
+    decimal limit_amount
+  }
+  PREMIUM {
+    string premium_id PK
+    string policy_id FK
+    decimal amount
+    string payment_status
+  }
+  HOSPITAL {
+    string hospital_id PK
+    string name
+    string network_status
+  }
+  CLAIM {
+    string claim_id PK
+    string policy_id FK
+    string hospital_id FK
+    decimal requested_amount
+    string status
+  }
+  CLAIM_DOCUMENT {
+    string document_id PK
+    string claim_id FK
+    string document_type
+    string storage_uri
+  }
+  CLAIM_ASSESSMENT {
+    string assessment_id PK
+    string claim_id FK
+    decimal eligible_amount
+    string decision_status
+  }
+  PAYMENT {
+    string payment_id PK
+    string claim_id FK
+    decimal amount
+    string payment_status
+  }
+  DOCUMENT_EXTRACTION {
+    string extraction_id PK
+    string document_id FK
+    string model_version
+    string validation_status
+  }
+  AI_RECOMMENDATION {
+    string recommendation_id PK
+    string claim_id FK
+    string recommendation
+    string evidence_uri
+  }
+  FRAUD_ALERT {
+    string alert_id PK
+    string claim_id FK
+    string risk_level
+    string review_status
+  }
+  AUDIT_LOG {
+    string audit_id PK
+    string claim_id FK
+    string actor
+    string action
+    datetime created_at
+  }
