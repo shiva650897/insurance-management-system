@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor Hospital
+  participant API as API Gateway
+  participant Claim as Claims API (Cloud Run)
+  participant DB as Cloud SQL
+  participant Outbox as Outbox Publisher
+  participant PS as Pub/Sub
+  participant Worker as Assessment Worker
+  participant Rules as Policy Rules
+  participant Examiner as Examiner Workspace
+
+  Hospital->>API: POST /v1/claims + Idempotency-Key
+  API->>Claim: Authenticated request
+  Claim->>DB: Create claim + outbox event
+  DB-->>Claim: Commit claim ID
+  Claim-->>Hospital: 201 Registered
+  Outbox->>DB: Read pending outbox
+  Outbox->>PS: Publish ClaimRegistered
+  PS-->>Worker: Deliver event
+  Worker->>Rules: Evaluate versioned coverage rules
+  Rules-->>Worker: Assessment + evidence refs
+  Worker->>DB: Persist assessment and task
+  Worker-->>Examiner: Case ready for review
+  Examiner->>Claim: Record authorized decision
+  Claim->>DB: Validate state/version and persist decision
+  Claim-->>Examiner: Decision recorded
