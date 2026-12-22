@@ -1,0 +1,69 @@
+flowchart TB
+  subgraph Channels["Channels"]
+    C["Customer Web / Mobile"]
+    H["Hospital / TPA Portal"]
+    O["Operations Console"]
+  end
+
+  subgraph Edge["GCP Edge and Identity"]
+    LB["Cloud Load Balancing"]
+    APIGW["API Gateway"]
+    ID["Identity Platform / Workforce Identity"]
+  end
+
+  subgraph App["Application Layer - Cloud Run"]
+    BFF["Portal Backend / BFF"]
+    CORE["Insurance Modular Monolith"]
+    POL["Policy Administration"]
+    UW["Underwriting"]
+    CLM["Claims Management"]
+    PRM["Premium and Billing"]
+    PROV["Provider Network"]
+    PAY["Payment Orchestration"]
+    RULES["Versioned Rules Module"]
+  end
+
+  subgraph Async["Events and Workflows"]
+    PS["Pub/Sub"]
+    WF["Workflows"]
+    DLQ["Dead-letter Topics"]
+  end
+
+  subgraph Data["Data Layer"]
+    SQL[("Cloud SQL - PostgreSQL")]
+    GCS[("Cloud Storage - Documents")]
+    REDIS[("Memorystore - Cache")]
+  end
+
+  subgraph Ops["Security and Operations"]
+    SM["Secret Manager"]
+    KMS["Cloud KMS"]
+    LOG["Cloud Logging / Monitoring"]
+    BQ[("BigQuery - Analytics")]
+  end
+
+  C --> LB
+  H --> LB
+  O --> LB
+  LB --> APIGW
+  APIGW --> BFF
+  ID -. authentication .-> APIGW
+  BFF --> CORE
+  CORE --> POL
+  CORE --> UW
+  CORE --> CLM
+  CORE --> PRM
+  CORE --> PROV
+  CORE --> PAY
+  CLM --> RULES
+  CORE <--> SQL
+  CORE <--> GCS
+  CORE <--> REDIS
+  CORE --> PS
+  PS --> WF
+  WF --> PAY
+  PS -. failures .-> DLQ
+  PS --> BQ
+  CORE -. secrets .-> SM
+  GCS -. encryption keys .-> KMS
+  CORE -. telemetry .-> LOG
