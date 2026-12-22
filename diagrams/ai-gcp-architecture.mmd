@@ -1,0 +1,77 @@
+flowchart TB
+  subgraph Channels["Channels"]
+    C["Customer / Hospital / TPA Portals"]
+    EX["Claims Examiner Workspace"]
+  end
+
+  subgraph Core["Core Insurance Platform - Cloud Run"]
+    API["API Gateway + Claim Intake API"]
+    CLAIMS["Claims and Policy Services"]
+    RULES["Deterministic Coverage Rules"]
+    WF["Workflows"]
+    SQL[("Cloud SQL - Authoritative Records")]
+    GCS[("Cloud Storage - Original Documents")]
+    PS["Pub/Sub Events"]
+  end
+
+  subgraph DocAI["Document Intelligence"]
+    DOCAI["Document AI - OCR and Parsing"]
+    CLASS["Document Classification"]
+    VALID["Extraction Validation Service"]
+  end
+
+  subgraph AI["AI Assistance - Vertex AI"]
+    ORCH["AI Orchestrator on Cloud Run"]
+    LLM["Vertex AI Gemini"]
+    EMB["Text Embeddings"]
+    VS[("Vertex AI Vector Search")]
+    RETR["Policy / Guideline Retrieval"]
+    FRAUD["Fraud Risk Model - Vertex AI"]
+    GUARD["Grounding, Safety and Output Validation"]
+  end
+
+  subgraph Human["Human-in-the-loop"]
+    REVIEW["Claims Examiner Review"]
+    DEC["Authorized Decision Service"]
+    AUDIT[("Audit and Model Execution Records")]
+  end
+
+  subgraph Platform["GCP Platform Services"]
+    IAM["IAM / Workload Identity"]
+    DLP["Sensitive Data Controls - Cloud DLP"]
+    KMS["Cloud KMS"]
+    OBS["Cloud Logging / Monitoring"]
+    BQ[("BigQuery - Analytics")]
+    DLQ["Pub/Sub Dead-letter Topics"]
+  end
+
+  C --> API
+  EX --> API
+  API --> CLAIMS
+  CLAIMS --> SQL
+  CLAIMS --> GCS
+  CLAIMS --> PS
+  PS --> DOCAI
+  DOCAI --> CLASS
+  CLASS --> VALID
+  VALID --> ORCH
+  ORCH --> RETR
+  RETR --> VS
+  RETR --> LLM
+  EMB --> VS
+  ORCH --> LLM
+  ORCH --> FRAUD
+  LLM --> GUARD
+  FRAUD --> GUARD
+  GUARD --> REVIEW
+  REVIEW --> DEC
+  DEC --> RULES
+  RULES --> CLAIMS
+  DEC --> AUDIT
+  ORCH --> AUDIT
+  PS -. failed processing .-> DLQ
+  PS --> BQ
+  IAM -. access control .-> API
+  DLP -. data protection .-> ORCH
+  KMS -. encryption .-> GCS
+  ORCH -. telemetry .-> OBS
