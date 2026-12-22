@@ -1,0 +1,21 @@
+stateDiagram-v2
+  [*] --> Submitted
+  Submitted --> Registered: claim ID created
+  Registered --> PolicyValidation
+  PolicyValidation --> Ineligible: coverage / policy failure
+  PolicyValidation --> DocumentsPending: missing documents
+  PolicyValidation --> Assessment: required data available
+  DocumentsPending --> Assessment: documents received
+  Assessment --> ExaminerReview
+  ExaminerReview --> MoreInformation: clarification required
+  MoreInformation --> ExaminerReview: response received
+  ExaminerReview --> Approved
+  ExaminerReview --> PartiallyApproved
+  ExaminerReview --> Rejected
+  Approved --> SettlementPending
+  PartiallyApproved --> SettlementPending
+  SettlementPending --> Paid
+  Paid --> Closed
+  Rejected --> Closed
+  Ineligible --> Closed
+  Closed --> [*]
