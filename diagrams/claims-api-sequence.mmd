@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor Client
+  participant API as API Gateway
+  participant Claims as Claims API (Cloud Run)
+  participant DB as Cloud SQL
+  participant GCS as Cloud Storage
+  participant Events as Pub/Sub
+
+  Client->>API: Request upload session
+  API->>Claims: Authenticated request
+  Claims->>DB: Verify claim access and create document record
+  Claims-->>Client: Short-lived signed upload URL
+  Client->>GCS: Upload original document
+  GCS-->>Client: Upload result
+  Client->>API: Complete upload
+  API->>Claims: Verify uploaded object
+  Claims->>GCS: Check object metadata and checksum
+  GCS-->>Claims: Object verified
+  Claims->>DB: Mark document received
+  Claims->>Events: Publish document-received event via outbox
+  Claims-->>Client: Document received
